@@ -1,14 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAppSelector } from '../app/hooks'
+import { BrandMark } from '../components/Header'
 import { useAuth } from '../contexts/AuthContext'
-import { AISLES, aisleOf } from '../features/products/aisles'
-import { selectProducts } from '../features/products/productsSlice'
 
 export default function LoginPage() {
   const { user, login } = useAuth()
   const location = useLocation()
-  const products = useAppSelector(selectProducts)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -22,21 +19,22 @@ export default function LoginPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!login(username, password)) {
-      setError(username.trim() ? 'Mật khẩu chưa đúng. Mật khẩu thử nghiệm là 123456.' : 'Hãy nhập tên đăng nhập.')
+      setError(username.trim() ? 'Wrong password. The demo password is 123456.' : 'Please enter a username.')
     }
   }
 
   return (
-    <section className="page frame auth" aria-labelledby="login-title">
-      <div className="auth-form enter">
-        <h1 id="login-title">Đăng nhập</h1>
-        <p className="auth-lead">
+    <div className="container page auth-page">
+      <div className="card auth-card">
+        <BrandMark />
+        <h1>Log in to ShopMini</h1>
+        <p className="muted">
           {from === '/checkout'
-            ? 'Đăng nhập để thanh toán, xong sẽ quay lại trang thanh toán.'
-            : 'Dùng tên bất kỳ cùng mật khẩu thử nghiệm 123456.'}
+            ? 'Log in to check out. You will go straight back to checkout.'
+            : 'Use any username with the demo password 123456.'}
         </p>
         <form onSubmit={handleSubmit} noValidate>
-          <label htmlFor="username">Tên đăng nhập</label>
+          <label htmlFor="username">Username</label>
           <input
             id="username"
             name="username"
@@ -44,7 +42,7 @@ export default function LoginPage() {
             value={username}
             onChange={(event) => setUsername(event.target.value)}
           />
-          <label htmlFor="password">Mật khẩu</label>
+          <label htmlFor="password">Password</label>
           <input
             id="password"
             name="password"
@@ -59,20 +57,10 @@ export default function LoginPage() {
             </p>
           )}
           <button type="submit" className="btn btn-primary btn-block">
-            Đăng nhập
+            Log in
           </button>
         </form>
       </div>
-      <div className="auth-tiles" aria-hidden="true">
-        {AISLES.map((aisle) => {
-          const sample = products.find((product) => aisleOf(product.category).slug === aisle.slug)
-          return (
-            <div className={`auth-tile tile--${aisle.slug}`} key={aisle.slug}>
-              {sample && <img src={sample.image} alt="" width={200} height={200} />}
-            </div>
-          )
-        })}
-      </div>
-    </section>
+    </div>
   )
 }

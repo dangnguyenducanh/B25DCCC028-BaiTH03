@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
-import ProductCard from '../components/ProductCard'
+import { CartIcon, ChevronLeftIcon } from '../components/Icons'
+import ProductCard, { Rating } from '../components/ProductCard'
 import Spinner from '../components/Spinner'
 import { addToCart, selectQuantityInCart } from '../features/cart/cartSlice'
-import { aisleOf } from '../features/products/aisles'
+import { categoryOf } from '../features/products/categories'
 import {
   fetchProducts,
   selectProductById,
@@ -18,6 +19,7 @@ export default function ProductDetailPage() {
   const { id } = useParams()
   const productId = Number(id)
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const product = useAppSelector((state) => selectProductById(state, productId))
   const products = useAppSelector(selectProducts)
   const status = useAppSelector(selectProductsStatus)
@@ -30,73 +32,113 @@ export default function ProductDetailPage() {
 
   if (!product) {
     return (
-      <section className="page frame">
+      <div className="container page">
         {status === 'failed' ? (
-          <div className="notice" role="alert">
-            <h1>Không tải được sản phẩm</h1>
+          <div className="card notice" role="alert">
+            <h1>Could not load this product</h1>
             <p>{error}</p>
             <button type="button" className="btn btn-primary" onClick={() => dispatch(fetchProducts())}>
-              Thử lại
+              Try again
             </button>
           </div>
         ) : status === 'succeeded' ? (
-          <div className="notice">
-            <h1>Không có sản phẩm này</h1>
-            <p>Mã sản phẩm “{id}” không tồn tại trong cửa hàng.</p>
+          <div className="card notice">
+            <h1>Product not found</h1>
+            <p>There is no product with id “{id}”.</p>
             <Link to="/" className="btn btn-primary">
-              Về cửa hàng
+              Back to the shop
             </Link>
           </div>
         ) : (
-          <Spinner label="Đang tải sản phẩm…" />
+          <Spinner label="Loading product…" />
         )}
-      </section>
+      </div>
     )
   }
 
-  const aisle = aisleOf(product.category)
-  const siblings = products.filter((item) => item.category === product.category && item.id !== product.id)
+  const category = categoryOf(product.category)
+  const related = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 4)
+  const categoryLink = `/?category=${category.slug}#for-you`
+
+  const buyNow = () => {
+    dispatch(addToCart(product))
+    navigate('/cart')
+  }
 
   return (
-    <article className="detail frame" key={product.id}>
-      <Link to="/" className="back-link">
-        ← Tất cả sản phẩm
-      </Link>
-      <div className="detail-grid">
-        <div className="disc-wrap">
-          <div className={`disc tile--${aisle.slug}`} />
-          <img src={product.image} alt={product.title} width={600} height={600} />
+    <div className="container page detail-page" key={product.id}>
+      <div className="appbar">
+        <Link to="/" className="round-button" aria-label="Back to the shop">
+          <ChevronLeftIcon />
+        </Link>
+        <span>Product details</span>
+      </div>
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link to="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link to={categoryLink}>{category.label}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{product.title}</span>
+      </nav>
+
+      <div className="detail-layout">
+        <div className="card detail-media well">
+          <img src={product.image} alt={product.title} width={560} height={560} />
         </div>
-        <div className="detail-body enter">
-          <h1 className={product.title.length > 40 ? 'is-long' : undefined}>{product.title}</h1>
-          <p className="detail-price">{formatPrice(product.price)}</p>
-          <p className="detail-desc">{product.description}</p>
-          <p className="detail-aisle">
-            <span className={`swatch swatch--${aisle.slug}`} aria-hidden="true" />
-            Gian hàng <Link to={`/?aisle=${aisle.slug}#catalogue`}>{aisle.label}</Link>
-          </p>
-          <div className="detail-actions">
-            <button type="button" className="btn btn-primary" onClick={() => dispatch(addToCart(product))}>
-              Thêm vào giỏ
-            </button>
+
+        <div className="detail-info">
+          <div className="card detail-main">
+            <h1 className="detail-title">{product.title}</h1>
+            <Rating product={product} />
+            <p className="detail-price">{formatPrice(product.price)}</p>
+            <div className="detail-actions">
+              <button type="button" className="btn btn-outline" onClick={() => dispatch(addToCart(product))}>
+                <CartIcon size={20} />
+                Add to cart
+              </button>
+              <button type="button" className="btn btn-primary" onClick={buyNow}>
+                Buy now
+              </button>
+            </div>
             {inCart > 0 && (
-              <Link to="/cart" className="text-link">
-                Đã có {inCart} trong giỏ, xem giỏ hàng
-              </Link>
+              <p className="in-cart-note">
+                {inCart} in your cart · <Link to="/cart">View cart</Link>
+              </p>
             )}
+          </div>
+
+          <div className="card seller">
+            <span className="seller-thumb well">
+              <img src={product.image} alt="" width={48} height={48} />
+            </span>
+            <div className="seller-text">
+              <strong>ShopMini {category.label}</strong>
+              <span className="muted">{products.filter((item) => item.category === product.category).length} products</span>
+            </div>
+            <Link to={categoryLink} className="btn btn-soft btn-small">
+              View all
+            </Link>
+          </div>
+
+          <div className="card detail-desc">
+            <h2>Description</h2>
+            <p>{product.description}</p>
           </div>
         </div>
       </div>
-      {siblings.length > 0 && (
-        <section className="siblings" aria-labelledby="siblings-title">
-          <h2 id="siblings-title">Cùng gian hàng {aisle.label.toLowerCase()}</h2>
+
+      {related.length > 0 && (
+        <section className="related" aria-labelledby="related-title">
+          <h2 id="related-title" className="section-title">
+            More in {category.label}
+          </h2>
           <div className="grid">
-            {siblings.slice(0, 4).map((item, index) => (
+            {related.map((item, index) => (
               <ProductCard key={item.id} product={item} index={index} />
             ))}
           </div>
         </section>
       )}
-    </article>
+    </div>
   )
 }

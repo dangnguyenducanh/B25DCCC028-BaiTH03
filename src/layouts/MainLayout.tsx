@@ -10,14 +10,14 @@ export default function MainLayout() {
     if (hash) {
       document.getElementById(hash.slice(1))?.scrollIntoView()
     } else {
-      window.scrollTo(0, 0)
+      window.scrollTo({ top: 0, behavior: 'instant' })
     }
   }, [pathname, hash])
 
   return (
     <div className="app">
       <a href="#main" className="skip-link">
-        Bỏ qua tới nội dung
+        Skip to content
       </a>
       <Header />
       <main id="main">

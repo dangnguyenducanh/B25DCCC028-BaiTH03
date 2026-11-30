@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../app/hooks'
+import { CheckIcon } from '../components/Icons'
 import { useAuth } from '../contexts/AuthContext'
 import { clearCart, lineTotal, selectCartCount, selectCartItems, selectCartTotal } from '../features/cart/cartSlice'
 import { formatPrice } from '../utils/format'
@@ -25,77 +26,86 @@ export default function CheckoutPage() {
 
   if (placed) {
     return (
-      <section className="page frame" aria-labelledby="success-title">
-        <div className="success enter" role="status">
-          <h1 id="success-title">Đặt hàng thành công</h1>
+      <div className="container page">
+        <div className="card success" role="status">
+          <span className="success-icon">
+            <CheckIcon size={32} />
+          </span>
+          <h1>Order placed</h1>
           <p>
-            Cảm ơn {user?.username}. Đơn gồm {placed.count} món, tổng {formatPrice(placed.total)}. Giỏ hàng đã được làm
-            trống.
+            Thanks, {user?.username}. Your order of {placed.count} {placed.count === 1 ? 'item' : 'items'} comes to{' '}
+            <strong>{formatPrice(placed.total)}</strong>. Your cart is now empty.
           </p>
-          <Link to="/" className="btn btn-inverse">
-            Tiếp tục mua sắm
+          <Link to="/" className="btn btn-primary">
+            Continue shopping
           </Link>
         </div>
-      </section>
+      </div>
     )
   }
 
   return (
-    <section className="page frame enter" aria-labelledby="checkout-title">
-      <h1 id="checkout-title">Thanh toán</h1>
+    <div className="container page checkout-page">
+      <div className="page-head">
+        <h1>Checkout</h1>
+      </div>
       {items.length === 0 ? (
-        <div className="empty">
-          <p>Giỏ hàng đang trống, chưa có gì để thanh toán.</p>
+        <div className="card empty">
+          <h2>Nothing to check out</h2>
+          <p className="muted">Your cart is empty.</p>
           <Link to="/" className="btn btn-primary">
-            Xem sản phẩm
+            Start shopping
           </Link>
         </div>
       ) : (
         <div className="cart-layout">
-          <table className="order-table">
-            <caption className="sr-only">Các món trong đơn</caption>
-            <thead>
-              <tr>
-                <th scope="col">Sản phẩm</th>
-                <th scope="col" className="num">
-                  Số lượng
-                </th>
-                <th scope="col" className="num">
-                  Thành tiền
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td>{item.title}</td>
-                  <td className="num">{item.quantity}</td>
-                  <td className="num">{formatPrice(lineTotal(item))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <aside className="summary" aria-labelledby="checkout-summary-title">
-            <h2 id="checkout-summary-title">Giao cho {user?.username}</h2>
-            <dl>
-              <div>
-                <dt>Số món</dt>
-                <dd>{count}</dd>
-              </div>
-              <div className="summary-total">
-                <dt>Tổng tiền</dt>
-                <dd>{formatPrice(total)}</dd>
-              </div>
-            </dl>
+          <div className="cart-groups">
+            <section className="card ship-to" aria-labelledby="ship-title">
+              <h2 id="ship-title">Ordering as</h2>
+              <p>
+                <strong>{user?.username}</strong>
+              </p>
+            </section>
+            <section className="card cart-group" aria-labelledby="items-title">
+              <header className="group-head">
+                <h2 id="items-title">Items</h2>
+                <Link to="/cart" className="link-button">
+                  Edit cart
+                </Link>
+              </header>
+              <ul>
+                {items.map((item) => (
+                  <li className="cart-item is-compact" key={item.id}>
+                    <span className="item-thumb well">
+                      <img src={item.image} alt="" width={64} height={64} />
+                    </span>
+                    <div className="item-info">
+                      <span className="item-title">{item.title}</span>
+                      <span className="muted">Qty {item.quantity}</span>
+                    </div>
+                    <span className="price">{formatPrice(lineTotal(item))}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <aside className="card summary" aria-labelledby="checkout-summary-title">
+            <h2 id="checkout-summary-title">Order summary</h2>
+            <div className="summary-row">
+              <span>Items</span>
+              <span>{count}</span>
+            </div>
+            <div className="summary-row summary-total">
+              <span>Total payment</span>
+              <span className="price">{formatPrice(total)}</span>
+            </div>
             <button type="button" className="btn btn-primary btn-block" onClick={placeOrder}>
-              Đặt hàng
+              Place order
             </button>
-            <Link to="/cart" className="text-button">
-              Sửa giỏ hàng
-            </Link>
           </aside>
         </div>
       )}
-    </section>
+    </div>
   )
 }

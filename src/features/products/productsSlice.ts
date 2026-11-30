@@ -21,7 +21,7 @@ export const fetchProducts = createAsyncThunk<Product[], void, { state: RootStat
   async () => {
     const response = await fetch('https://fakestoreapi.com/products')
     if (!response.ok) {
-      throw new Error(`Máy chủ trả về lỗi ${response.status}`)
+      throw new Error(`Server responded with ${response.status}`)
     }
     return (await response.json()) as Product[]
   },
@@ -49,7 +49,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchProducts.rejected, (state, action) => {
         state.status = 'failed'
-        state.error = action.error.message ?? 'Không tải được danh sách sản phẩm'
+        state.error = action.error.message ?? 'Could not load products'
       })
   },
 })

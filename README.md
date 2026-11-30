@@ -1,46 +1,47 @@
-# ShopMini – Bài thực hành 03 (TH01)
+# ShopMini – Practice 03 (TH01)
 
-Cửa hàng mini viết bằng **React + TypeScript (Vite)**, quản lý state bằng **Context API** kết hợp **Redux Toolkit**. Dữ liệu sản phẩm lấy từ [fakestoreapi.com](https://fakestoreapi.com/products).
+A small online store built with **React + TypeScript (Vite)**. State is managed with the **Context API** together with **Redux Toolkit**. Product data comes from [fakestoreapi.com](https://fakestoreapi.com/products).
 
-- Mã sinh viên: **B25DCCC028**
-- Bản chạy thử: https://b25dccc028-baith03.vercel.app
-- Mã nguồn: https://github.com/dangnguyenducanh/B25DCCC028-BaiTH03
+- Student ID: **B25DCCC028**
+- Live demo: https://b25dccc028-baith03.vercel.app
+- Source: https://github.com/dangnguyenducanh/B25DCCC028-BaiTH03
 
-## Cách chạy
+## Running the project
 
-Yêu cầu Node.js 20 trở lên.
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Mở `http://localhost:5173`. Các lệnh khác:
+Open `http://localhost:5173`. Other scripts:
 
-| Lệnh | Việc làm |
+| Script | What it does |
 | --- | --- |
-| `npm run build` | Kiểm tra kiểu TypeScript và build ra thư mục `dist/` |
-| `npm run preview` | Chạy thử bản build |
-| `npm run lint` | Chạy oxlint |
+| `npm run build` | Type-checks with TypeScript and builds into `dist/` |
+| `npm run preview` | Serves the production build |
+| `npm run lint` | Runs oxlint |
 
-**Đăng nhập thử:** nhập tên bất kỳ, mật khẩu `123456`.
+**Demo login:** any username with the password `123456`.
 
-## Chức năng
+## Features
 
-| Trang | Đường dẫn | Nội dung |
+| Page | Route | What it shows |
 | --- | --- | --- |
-| Trang chủ | `/` | Lưới sản phẩm 1 cột (điện thoại), 2 cột (tablet), 4 cột (desktop); spinner khi đang tải; lọc theo gian hàng |
-| Chi tiết sản phẩm | `/products/:id` | Ảnh, giá, mô tả, nút thêm vào giỏ, các món cùng gian hàng |
-| Giỏ hàng | `/cart` | Tăng/giảm số lượng, xóa từng món, xóa cả giỏ, tổng số lượng và tổng tiền |
-| Đăng nhập | `/login` | Đăng nhập giả lập, sai mật khẩu báo lỗi |
-| Thanh toán | `/checkout` | Route được bảo vệ; nút “Đặt hàng” làm trống giỏ và báo đặt hàng thành công |
-| 404 | `*` | Trang không tồn tại |
+| Home | `/` | Rotating banner, category filter, top-rated row, product grid (1 column on phones, 2 on tablets, 4 on desktop) with a spinner while loading |
+| Product details | `/products/:id` | Image, rating, price, Add to cart / Buy now, category, description, more from the same category |
+| Cart | `/cart` | Items grouped by category, quantity stepper, remove, clear cart, total quantity and total payment |
+| Log in | `/login` | Simulated login; a wrong password shows an error |
+| Checkout | `/checkout` | Protected route; “Place order” empties the cart and shows a success message |
+| 404 | `*` | Page not found |
 
-- **Header** hiển thị số lượng sản phẩm trong giỏ, tên người dùng khi đã đăng nhập và nút đăng xuất, nút đổi giao diện sáng/tối.
-- **ProtectedRoute**: chưa đăng nhập mà vào `/checkout` sẽ bị chuyển sang `/login`; đăng nhập xong quay lại đúng trang đã định vào.
-- Toàn bộ dự án viết bằng TypeScript, không dùng `any`.
+- The **header** shows the cart count, the username when logged in, a log out button, a light/dark mode switch and a product search.
+- **ProtectedRoute**: visiting `/checkout` while logged out redirects to `/login`; after logging in you land back on the page you wanted.
+- Light and dark themes, following the system setting until you pick one.
+- The whole project is written in TypeScript without `any`.
 
-## Cấu trúc thư mục
+## Folder structure
 
 ```
 src/
@@ -49,52 +50,53 @@ src/
 │   └── hooks.ts            useAppDispatch, useAppSelector
 ├── features/
 │   ├── products/
-│   │   ├── productsSlice.ts   createAsyncThunk gọi API, trạng thái idle/loading/succeeded/failed
-│   │   └── aisles.ts          tên tiếng Việt và màu của từng gian hàng
-│   └── cart/cartSlice.ts      addToCart, removeFromCart, updateQuantity, clearCart, selector tổng
+│   │   ├── productsSlice.ts   createAsyncThunk API call, idle/loading/succeeded/failed
+│   │   └── categories.ts      category labels and banner slogans
+│   └── cart/cartSlice.ts      addToCart, removeFromCart, updateQuantity, clearCart, total selectors
 ├── contexts/
 │   ├── ThemeContext.tsx    theme, toggleTheme, useTheme()
 │   └── AuthContext.tsx     user, login(), logout(), useAuth()
-├── components/             Header, ProductCard, ProtectedRoute, Spinner, Footer
+├── components/             Header, Footer, HeroBanner, ProductCard, ProtectedRoute, Spinner, Icons
 ├── layouts/MainLayout.tsx
 ├── pages/                  HomePage, ProductDetailPage, CartPage, LoginPage, CheckoutPage, NotFoundPage
 ├── types/index.ts          Product, CartItem, User
-├── utils/format.ts         định dạng tiền
-├── App.tsx                 khai báo Routes
-└── main.tsx                bọc Provider, ThemeProvider, AuthProvider, BrowserRouter
+├── utils/format.ts         price formatting
+├── App.tsx                 route definitions
+└── main.tsx                wraps Provider, ThemeProvider, AuthProvider, BrowserRouter
 ```
 
-## Vì sao dùng useState, Context và Redux
+## Why useState, Context and Redux
 
-Mỗi loại state được đặt ở nơi nhỏ nhất mà vẫn đủ cho những component cần đến nó.
+Each piece of state lives in the smallest place that still reaches every component that needs it.
 
-### useState: state cục bộ của một component
+### useState: local state of one component
 
-Dùng cho dữ liệu chỉ một component cần và mất đi khi rời trang cũng không sao:
+Used for data that only one component needs and that can be lost when you leave the page:
 
-- `LoginPage`: nội dung ô tên đăng nhập, mật khẩu và thông báo lỗi.
-- `CheckoutPage`: kết quả đơn vừa đặt (số món, tổng tiền) để hiện thông báo thành công sau khi giỏ đã bị xóa.
+- `LoginPage`: the username and password fields and the error message.
+- `CheckoutPage`: the order that was just placed (item count and total), so the success message can still show it after the cart is cleared.
+- `HeroBanner`: the current slide and whether rotation is paused.
 
-Đưa những thứ này lên store chung chỉ thêm code và làm các component khác render lại không cần thiết.
+Moving these into a global store would only add code and re-render components that do not care about them.
 
-### Context API: state dùng chung nhưng ít thay đổi
+### Context API: shared state that rarely changes
 
-Dùng cho giá trị mà rất nhiều component ở nhiều tầng cần đọc, nhưng hiếm khi đổi và chỉ có vài cách cập nhật:
+Used for values that many components at different depths read, but that change rarely and have only a few ways to update:
 
-- `ThemeContext`: giao diện sáng/tối và hàm `toggleTheme`. Header đổi theme, cả trang đọc theme.
-- `AuthContext`: người dùng đang đăng nhập, `login`, `logout`. Header, `ProtectedRoute`, `LoginPage`, `CheckoutPage` đều cần.
+- `ThemeContext`: light or dark mode and `toggleTheme`. The header switches it, the whole page reads it.
+- `AuthContext`: the logged-in user, `login` and `logout`. The header, `ProtectedRoute`, `LoginPage` and `CheckoutPage` all need it.
 
-Context tránh phải truyền props qua nhiều tầng, không cần thêm thư viện. Nó không hợp với dữ liệu đổi liên tục vì mỗi lần giá trị đổi, mọi component dùng context đó đều render lại; theme và đăng nhập thì gần như không đổi nên rất phù hợp. Theme và người dùng được lưu vào `localStorage` để tải lại trang không bị mất.
+Context avoids passing props through many levels and needs no extra library. It is a poor fit for data that changes often, because every consumer re-renders whenever the value changes; theme and login almost never change, so they suit it well. Both are saved to `localStorage` so a reload keeps them.
 
-### Redux Toolkit: dữ liệu của ứng dụng, đổi thường xuyên, có tải bất đồng bộ
+### Redux Toolkit: app data that changes often and loads asynchronously
 
-- `productsSlice`: danh sách sản phẩm tải từ API bằng `createAsyncThunk`, có đủ ba trạng thái `loading`, `succeeded`, `failed` (cộng `idle` lúc chưa tải). Trang chủ và trang chi tiết dùng chung một lần tải; `condition` của thunk chặn gọi API lặp lại.
-- `cartSlice`: giỏ hàng bị nhiều nơi đọc và sửa (thẻ sản phẩm, trang chi tiết, giỏ hàng, thanh toán, số đếm trên header). Mọi thay đổi đi qua reducer nên dễ đoán, dễ theo dõi bằng Redux DevTools. Selector `selectCartCount` và `selectCartTotal` tính tổng số lượng và tổng tiền; tiền được cộng theo đơn vị cent để không sai số dấu phẩy động.
+- `productsSlice`: the product list is fetched with `createAsyncThunk` and tracks `loading`, `succeeded` and `failed` (plus `idle` before the first load). Home and product details share one fetch; the thunk's `condition` stops duplicate requests.
+- `cartSlice`: the cart is read and changed from many places (product cards, product details, the cart, checkout and the header badge). Every change goes through a reducer, so it is predictable and easy to follow in Redux DevTools. The `selectCartCount` and `selectCartTotal` selectors compute total quantity and total payment; money is summed in cents to avoid floating-point errors.
 
-`useAppSelector` chỉ làm component render lại khi phần state nó chọn thay đổi, ví dụ header chỉ render lại khi số lượng trong giỏ đổi. Với dữ liệu đổi nhiều như giỏ hàng, đây là lý do chọn Redux thay vì Context.
+`useAppSelector` only re-renders a component when the slice of state it selects changes, so the header re-renders only when the cart count changes. For data that changes as often as the cart, that is why Redux is used instead of Context.
 
-Ngoài ra, bộ lọc gian hàng ở trang chủ nằm trên URL (`/?aisle=men`) để có thể chia sẻ link và giữ nguyên khi tải lại trang.
+The category filter and the search text live in the URL (`/?category=men`, `/?q=jacket`) so a link can be shared and a reload keeps them.
 
-## Triển khai
+## Deployment
 
-Dự án được deploy lên Vercel. File `vercel.json` chuyển mọi đường dẫn về `index.html` để các route như `/cart` hay `/products/1` mở trực tiếp được.
+Deployed on Vercel. `vercel.json` rewrites every path to `index.html`, so routes such as `/cart` or `/products/1` open directly.

@@ -1,23 +1,16 @@
-import { Link, NavLink } from 'react-router-dom'
+import type { FormEvent } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAppSelector } from '../app/hooks'
 import { useAuth } from '../contexts/AuthContext'
 import { useTheme } from '../contexts/ThemeContext'
 import { selectCartCount } from '../features/cart/cartSlice'
+import { CartIcon, MoonIcon, SearchIcon, SunIcon } from './Icons'
 
-function SunIcon() {
+export function BrandMark() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <circle cx="12" cy="12" r="4.5" />
-      <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-    </svg>
-  )
-}
-
-function MoonIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" />
-    </svg>
+    <span className="brand-mark" aria-hidden="true">
+      <CartIcon size={18} />
+    </span>
   )
 }
 
@@ -25,51 +18,74 @@ export default function Header() {
   const count = useAppSelector(selectCartCount)
   const { user, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const { pathname } = useLocation()
+  const query = searchParams.get('q') ?? ''
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const value = new FormData(event.currentTarget).get('q')
+    const term = typeof value === 'string' ? value.trim() : ''
+    navigate(term ? `/?q=${encodeURIComponent(term)}#for-you` : '/#for-you')
+  }
 
   return (
     <header className="site-header">
-      <div className="frame header-inner">
-        <Link to="/" className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
-          <span className="brand-name">ShopMini</span>
-        </Link>
-        <nav className="header-nav" aria-label="Điều hướng chính">
-          <NavLink to="/" end className="nav-link hide-sm">
-            Cửa hàng
-          </NavLink>
-          <NavLink to="/cart" className="nav-link">
-            Giỏ hàng
-            <span className={count > 0 ? 'cart-count is-filled' : 'cart-count'}>{count}</span>
-          </NavLink>
-          {user ? (
-            <>
-              <span className="user-name" title={user.username}>
-                {user.username}
-              </span>
-              <button type="button" className="nav-link nav-button" onClick={logout}>
-                Đăng xuất
-              </button>
-            </>
-          ) : (
-            <NavLink to="/login" className="nav-link">
-              Đăng nhập
-            </NavLink>
-          )}
-          <button
-            type="button"
-            className="icon-button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-            title={theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'}
-          >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+      <div className="topbar">
+        <div className="container topbar-inner">
+          <span className="topbar-note">Products from the Fake Store API</span>
+          <div className="topbar-actions">
+            <button type="button" className="topbar-button" onClick={toggleTheme}>
+              {theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </button>
+            {user ? (
+              <>
+                <span className="topbar-user" title={user.username}>
+                  Hi, {user.username}
+                </span>
+                <button type="button" className="topbar-button" onClick={logout}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="topbar-button">
+                Log in
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="container mainbar">
+        {pathname === '/' ? (
+          <h1 className="brand-heading">
+            <Link to="/" className="brand">
+              <BrandMark />
+              <span className="brand-name">ShopMini</span>
+              <span className="sr-only"> online store</span>
+            </Link>
+          </h1>
+        ) : (
+          <Link to="/" className="brand">
+            <BrandMark />
+            <span className="brand-name">ShopMini</span>
+          </Link>
+        )}
+        <form className="search" role="search" onSubmit={handleSearch}>
+          <label htmlFor="site-search" className="sr-only">
+            Search products
+          </label>
+          <SearchIcon size={18} />
+          <input key={query} id="site-search" name="q" type="search" placeholder="Search products" defaultValue={query} />
+          <button type="submit" className="search-button">
+            Search
           </button>
-        </nav>
+        </form>
+        <Link to="/cart" className="cart-button" aria-label={`Cart, ${count} items`}>
+          <CartIcon size={24} />
+          {count > 0 && <span className="badge">{count > 99 ? '99+' : count}</span>}
+        </Link>
       </div>
     </header>
   )

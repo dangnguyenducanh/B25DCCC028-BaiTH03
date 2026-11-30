@@ -4,19 +4,19 @@ export default function NotFoundPage() {
   const { pathname } = useLocation()
 
   return (
-    <section className="page frame not-found enter" aria-labelledby="nf-title">
-      <p className="nf-code" aria-hidden="true">
-        404
-      </p>
-      <div>
-        <h1 id="nf-title">Không có trang này</h1>
-        <p>
-          Đường dẫn <code>{pathname}</code> không thuộc ShopMini.
+    <div className="container page">
+      <div className="card not-found">
+        <p className="nf-code" aria-hidden="true">
+          404
+        </p>
+        <h1>Page not found</h1>
+        <p className="muted">
+          <code>{pathname}</code> is not a page on ShopMini.
         </p>
         <Link to="/" className="btn btn-primary">
-          Về cửa hàng
+          Back to the shop
         </Link>
       </div>
-    </section>
+    </div>
   )
 }
